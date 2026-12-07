@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import json
 import os
+import random
 import shutil
 import signal
 import sys
@@ -51,6 +52,21 @@ def today():
 MIDNIGHT_MARGIN_SECONDS = 180
 
 
+def search_gap(cfg, finished):
+    """Seconds between search starts: an irregular, unhurried pace with regular breaks."""
+    low = cfg["minimum_seconds_between_searches"]
+    gap = low + random.uniform(0, max(0, cfg["maximum_seconds_between_searches"] - low))
+    every = cfg["break_every_searches"]
+    if every and finished and finished % every == 0:
+        gap += 60 * random.uniform(*cfg["break_minutes"])
+    return gap
+
+
+def within_active_hours(cfg):
+    start, end = cfg["active_hours"]
+    return start <= datetime.now(TZ).hour < end
+
+
 def seconds_to_midnight():
     now_local = datetime.now(TZ)
     midnight = datetime.combine(now_local.date() + timedelta(days=1), datetime.min.time(), TZ)
@@ -65,14 +81,21 @@ def load_config():
         date.fromisoformat(cfg["travel_date_end"])
     elif cfg.get("horizon_days", 0) < 1:
         raise ValueError("Expected a travel end date or a rolling horizon")
-    if cfg["refresh_interval_days"] != 3:
-        raise ValueError("Expected departure dates refreshed every three days")
-    if cfg["batch_query_limit"] != 120 or cfg["cycle_recovery_attempts"] != 32:
+    if cfg["refresh_interval_days"] != 6:
+        raise ValueError("Expected departure dates refreshed every six days")
+    if cfg["batch_query_limit"] != 60 or cfg["cycle_recovery_attempts"] != 32:
         raise ValueError(
-            "Expected 120-query batches and 32 recovery attempts per refresh"
+            "Expected 60-query batches and 32 recovery attempts per refresh"
         )
-    if cfg["minimum_seconds_between_searches"] < 60:
-        raise ValueError("Search starts must stay at least 60 seconds apart")
+    if cfg["max_queries_per_day"] > 250:
+        raise ValueError("At most 250 searches per day")
+    if not (
+        60 <= cfg["minimum_seconds_between_searches"]
+        <= cfg["maximum_seconds_between_searches"]
+    ):
+        raise ValueError("Search starts must stay 60 seconds or more apart")
+    if not 0 <= cfg["active_hours"][0] < cfg["active_hours"][1] <= 24:
+        raise ValueError("Invalid active hours")
     for k, p in cfg["points"].items():
         if not p.get("airports") or not p.get("name"):
             raise ValueError("Invalid point " + k)
@@ -270,6 +293,10 @@ def collect(cfg, limit):
                     flush=True,
                 )
                 return 0
+            if not within_active_hours(cfg):
+                event(db, "outside_active_hours", "No searches outside the daytime window.")
+                print(json.dumps(manifest(db, day.isoformat()), ensure_ascii=False), flush=True)
+                return 0
             event(
                 db,
                 "collection_started",
@@ -282,6 +309,7 @@ def collect(cfg, limit):
             page = context.new_page()
             page.set_default_timeout(15000)
             consecutive_load_timeouts = 0
+            finished = 0
             for item in pending:
                 if today() != day:
                     event(
@@ -293,7 +321,7 @@ def collect(cfg, limit):
                 last = get_control(db, "last_query_at")
                 if last:
                     wait = (
-                        cfg["minimum_seconds_between_searches"]
+                        search_gap(cfg, finished)
                         - (
                             datetime.now(timezone.utc) - datetime.fromisoformat(last)
                         ).total_seconds()
@@ -309,6 +337,10 @@ def collect(cfg, limit):
                         "Stopped before a search could cross midnight.",
                     )
                     break
+                if not within_active_hours(cfg):
+                    event(db, "outside_active_hours", "Stopped at the end of the daytime window.")
+                    break
+                finished += 1
                 job = json.loads(item["payload"])
                 job["attempt_count"] = item["attempt_count"] + 1
                 with db:

@@ -18,20 +18,34 @@ dates. Earlier dates are already in the app and are not re-searched. The
 collection ends after the last date. The 48-field offer format is unchanged. Historical observations
 remain in the same cumulative pool.
 
+
+## Runner (December 2026)
+
+obilet blocks traffic from GitHub-hosted runners, and its support suggested
+running elsewhere at an unhurried, browser-like pace. The collection job
+therefore runs on a self-hosted runner labelled `rotelio-aws` on a small AWS EC2
+instance (Ubuntu, eu-central-1). It uses the same workflow, secrets and private
+vault; only the machine changes. The monitor stays on GitHub-hosted runners and
+sends no source requests. The browser is plain Playwright Chromium; no stealth
+or fingerprint changes are made. Remove the instance when collection ends.
+
 Refresh cycles begin on **17 October 2026** and repeat every three calendar days
+(every six days since 7 December 2026)
 (17, 20, 23 October, and so on). Python computes the anchored interval across
 month boundaries; cron day-of-month shortcuts are not used. Each cycle fixes
 its departure window from the following day through the end date. Until
 4 December 2026 the window was a rolling 30 dates (960 searches). This is data sampling and does not restrict UI date choices.
 
 Scheduled checks run at 09:17, 12:17, 15:17, 18:17 and 21:17 Turkey time.
-Each scheduled workflow can run four 120-query batches serially, so an active
+Each scheduled workflow can run four 60-query batches serially, so an active
 refresh does not need four separate cron events to arrive. Each batch restores
 the last committed private checkpoint and publishes its own version afterward.
 Manual dispatch still runs one batch at the selected limit. A failed batch
 stops the remaining jobs, preserving the stored access-block state.
-Search starts remain at least 60 seconds apart (raised from 30 after an
-HTTP 429 stop on 2 December 2026), so a 120-query batch takes at least two hours
+Search starts are 60–150 seconds apart at random, with a 10–20 minute break
+after every 20 searches, only between 09:00 and 23:00 Turkey time and at most
+250 searches a day (raised from a fixed 30 seconds after an HTTP 429 stop on
+2 December 2026), so a 60-query batch takes about two hours
 and 1,280 searches take at least 29 hours in total, with additional loading time. Actual GitHub start times
 can be delayed or dropped. Runs share a single writer concurrency group.
 
@@ -42,7 +56,7 @@ browser, sending source requests or uploading another checkpoint. Checks still
 run on intervening days so delayed work can resume. Fresh cycles re-observe all
 remaining dates, including overlap with the preceding window. Each cycle may use
 its planned queries plus 32 attempts reserved for interrupted work; the daily
-limit is 992 attempts.
+limit is 250 attempts.
 Source-access and validation blocks are never automatically reset.
 
 A visible supplier loading screen may wait up to 90 seconds. An isolated loading
