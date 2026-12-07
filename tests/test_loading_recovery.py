@@ -29,6 +29,10 @@ class LoadingRecoveryTests(unittest.TestCase):
         self.addCleanup(lambda: self.db.close())
         self.cfg = thirty_date_plan(daily.load_config())
         self.day = date(2026, 10, 23)
+        # The midnight guard reads the real clock; keep it away from midnight.
+        clock = patch.object(daily, "seconds_to_midnight", return_value=12 * 3600)
+        clock.start()
+        self.addCleanup(clock.stop)
         self.clock = datetime(2026, 10, 23, 12, tzinfo=timezone.utc)
         self.job = build_jobs(self.cfg, self.day)[0]
         daily.ensure_plan(self.db, self.cfg, self.day)
