@@ -25,9 +25,14 @@ from flight_schema import normalize, FIELDS
 from flight_store import connect, save_query, write_csv, manifest, export
 
 
+
+def thirty_date_plan(cfg):
+    """Fixtures model the original rolling 30-date plan, independent of the live end date."""
+    return {**cfg, "travel_date_end": None, "horizon_days": 30}
+
 class PilotTests(unittest.TestCase):
     def setUp(self):
-        self.cfg = load_config()
+        self.cfg = thirty_date_plan(load_config())
         self.day = date(2026, 10, 15)
         self.cfg["refresh_anchor_date"] = self.day.isoformat()
         self.job = next(
@@ -99,6 +104,20 @@ class PilotTests(unittest.TestCase):
             self.assertEqual(len(jobs), 32)
             self.assertEqual(sum(j["trip_direction"] == "outbound" for j in jobs), 16)
             self.assertEqual(sum(j["trip_direction"] == "inbound" for j in jobs), 16)
+
+    def test_live_plan_covers_every_date_through_the_fixed_end(self):
+        from flight_plan import expected_query_count
+
+        cfg = load_config()
+        dates = travel_dates(cfg, date(2026, 12, 7))
+        self.assertEqual((dates[0], dates[-1]), (date(2026, 12, 8), date(2027, 1, 31)))
+        self.assertEqual(len(dates), 55)
+        self.assertEqual(len(build_jobs(cfg, date(2026, 12, 7))), 55 * 32)
+        self.assertEqual(expected_query_count(cfg, date(2026, 12, 7)), 55 * 32)
+        # Later cycles shrink toward the end date and stop after it.
+        self.assertEqual(travel_dates(cfg, date(2027, 1, 30))[-1], date(2027, 1, 31))
+        self.assertEqual(travel_dates(cfg, date(2027, 2, 2)), [])
+        self.assertGreaterEqual(cfg["minimum_seconds_between_searches"], 60)
 
     def test_cycle_stays_fixed_for_three_days_and_moves_across_months(self):
         from datetime import timedelta

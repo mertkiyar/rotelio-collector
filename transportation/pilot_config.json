@@ -153,13 +153,13 @@
     }
   ],
   "cohort_anchor_date": "2026-10-15",
-  "horizon_days": 30,
+  "travel_date_end": "2027-01-31",
   "max_queries_per_day": 992,
-  "minimum_seconds_between_searches": 30,
+  "minimum_seconds_between_searches": 60,
   "results_timeout_seconds": 90,
   "stable_result_seconds": 5,
   "refresh_anchor_date": "2026-10-17",
   "refresh_interval_days": 3,
-  "max_queries_per_cycle": 992,
-  "batch_query_limit": 240
+  "cycle_recovery_attempts": 32,
+  "batch_query_limit": 120
 }

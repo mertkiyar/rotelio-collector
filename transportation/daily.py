@@ -61,12 +61,18 @@ def load_config():
     cfg = json.loads((ROOT / "pilot_config.json").read_text(encoding="utf-8"))
     if len(cfg["origin_ids"]) != 2 or len(cfg["destinations"]) != 8:
         raise ValueError("Expected approved 2-origin / 8-destination pilot")
-    if cfg["horizon_days"] != 30 or cfg["refresh_interval_days"] != 3:
-        raise ValueError("Expected a 30-date window refreshed every three days")
-    if cfg["batch_query_limit"] != 240 or cfg["max_queries_per_cycle"] != 992:
+    if cfg.get("travel_date_end"):
+        date.fromisoformat(cfg["travel_date_end"])
+    elif cfg.get("horizon_days", 0) < 1:
+        raise ValueError("Expected a travel end date or a rolling horizon")
+    if cfg["refresh_interval_days"] != 3:
+        raise ValueError("Expected departure dates refreshed every three days")
+    if cfg["batch_query_limit"] != 120 or cfg["cycle_recovery_attempts"] != 32:
         raise ValueError(
-            "Expected four 240-query batches and 32 recovery attempts per refresh"
+            "Expected 120-query batches and 32 recovery attempts per refresh"
         )
+    if cfg["minimum_seconds_between_searches"] < 60:
+        raise ValueError("Search starts must stay at least 60 seconds apart")
     for k, p in cfg["points"].items():
         if not p.get("airports") or not p.get("name"):
             raise ValueError("Invalid point " + k)

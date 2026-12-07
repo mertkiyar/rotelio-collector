@@ -34,6 +34,18 @@ def daily_database(path):
 
 
 class RunnerTests(unittest.TestCase):
+    def setUp(self):
+        import daily
+
+        live = daily.load_config
+        # Fixtures model the original rolling 30-date plan, independent of the live end date.
+        loader = patch.object(
+            daily, "load_config",
+            side_effect=lambda: {**live(), "travel_date_end": None, "horizon_days": 30},
+        )
+        loader.start()
+        self.addCleanup(loader.stop)
+
     def test_reviewed_loading_preflight_does_not_publish_a_reset_or_collect(self):
         from daily import ensure_plan, load_config
         from flight_plan import build_jobs

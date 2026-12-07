@@ -223,7 +223,9 @@ def run(limit, check_only=False, cycle_day=None, reviewed_loading_query=None):
                         if state["cycle_start_date"] is None
                         else "refresh_cycle_already_covered"
                     ),
-                    "next_cycle_planned_query_count": expected_query_count(cfg),
+                    "next_cycle_planned_query_count": expected_query_count(
+                        cfg, date.fromisoformat(state["next_cycle_date"])
+                    ),
                     "audit_passed": True,
                     "source_requests_sent": 0,
                     "checkpoint_saved": False,
