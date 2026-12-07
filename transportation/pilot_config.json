@@ -155,12 +155,16 @@
   "cohort_anchor_date": "2026-10-15",
   "travel_date_start": "2026-12-23",
   "travel_date_end": "2027-01-31",
-  "max_queries_per_day": 992,
+  "max_queries_per_day": 250,
   "minimum_seconds_between_searches": 60,
+  "maximum_seconds_between_searches": 150,
+  "break_every_searches": 20,
+  "break_minutes": [10, 20],
+  "active_hours": [9, 23],
   "results_timeout_seconds": 90,
   "stable_result_seconds": 5,
   "refresh_anchor_date": "2026-10-17",
-  "refresh_interval_days": 3,
+  "refresh_interval_days": 6,
   "cycle_recovery_attempts": 32,
-  "batch_query_limit": 120
+  "batch_query_limit": 60
 }

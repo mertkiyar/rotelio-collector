@@ -41,15 +41,16 @@ python transportation/daily.py export
 python transportation/audit.py --require-coverage
 ```
 
-`--limit 1` is a small source-access check. `--all` processes at most one 120-query batch of remaining cycle work.
-Search starts are spaced by at least 60 seconds. The daily attempt limit is
-992; a cycle may use its planned queries plus a 32-attempt interruption reserve.
-A 120-query batch takes at least two hours.
+`--limit 1` is a small source-access check. `--all` processes at most one 60-query batch of remaining cycle work.
+Search starts are 60–150 seconds apart at random, with a 10–20 minute break
+after every 20 searches, only between 09:00 and 23:00 Turkey time. The daily
+attempt limit is 250; a cycle may use its planned queries plus a 32-attempt
+interruption reserve. A 60-query batch takes about two hours.
 
 The refresh plan covers every departure date from the day after the cycle
 starts, but not before `travel_date_start` (23 December 2026), through
 `travel_date_end` (31 January 2027), in both directions, and
-renews every three days from 17 October 2026. Batches hold at most 120 queries. Completed cycle queries are
+renews every six days (three until 7 December 2026) from 17 October 2026. Batches hold at most 60 queries. Completed cycle queries are
 not repeated on later batch runs. Recovery observations retain their actual
 calendar date. Old rows are preserved. See the root README for hosted times.
 

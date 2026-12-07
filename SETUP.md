@@ -86,10 +86,10 @@ until a genuine cloud query has succeeded.
 
 After the access check, set `COLLECTION_ENABLED=true`. The schedule checks for
 work at 09:17, 12:17, 15:17, 18:17 and 21:17 Turkey time. Refresh cycles start
-on 17 October 2026, then every three days. The plan covers every departure date
+on 17 October 2026, then every three days (every six days since 7 December 2026). The plan covers every departure date
 from the following day, but not before `travel_date_start` (23 December 2026),
 through `travel_date_end` (31 January 2027) in both
-directions. Batches hold up to 120 queries; several scheduled runs complete a
+directions. Batches hold up to 60 queries; several scheduled runs complete a
 cycle.
 
 The preflight restores the private pool and checks the complete refresh cycle.
@@ -106,9 +106,9 @@ A successful partial batch is not full-cycle completion. Review the separate
 
 The 21:17 slot and subsequent days can resume pending work. A departed date that
 was never observed stays missing, so coverage remains incomplete. The source
-block flag is never cleared automatically. There are at most 992 attempts per
+block flag is never cleared automatically. There are at most 250 attempts per
 calendar day; a cycle may use its planned queries plus a 32-attempt interruption
-reserve. Manual runs accept limits 1 or 120 and obey the same plan and budgets.
+reserve. Manual runs accept limits 1 or 60 and obey the same plan and budgets.
 
 Stop the old local scheduler before enabling regular cloud collection. Two
 independent pool copies must not both act as the current writer. Keep the local

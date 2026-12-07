@@ -28,7 +28,7 @@ from flight_store import connect, save_query, write_csv, manifest, export
 
 def thirty_date_plan(cfg):
     """Fixtures model the original rolling 30-date plan, independent of the live end date."""
-    return {**cfg, "travel_date_start": None, "travel_date_end": None, "horizon_days": 30}
+    return {**cfg, "travel_date_start": None, "travel_date_end": None, "horizon_days": 30, "refresh_interval_days": 3, "maximum_seconds_between_searches": 0, "break_every_searches": 0, "active_hours": [0, 24], "max_queries_per_day": 992}
 
 class PilotTests(unittest.TestCase):
     def setUp(self):
@@ -118,6 +118,17 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(travel_dates(cfg, date(2027, 1, 30))[-1], date(2027, 1, 31))
         self.assertEqual(travel_dates(cfg, date(2027, 2, 2)), [])
         self.assertGreaterEqual(cfg["minimum_seconds_between_searches"], 60)
+
+    def test_live_pace_is_irregular_with_breaks(self):
+        from daily import search_gap
+
+        cfg = load_config()
+        gaps = [search_gap(cfg, n) for n in range(1, 20)]
+        self.assertTrue(all(60 <= g <= 150 for g in gaps))
+        self.assertGreater(len({round(g) for g in gaps}), 1)
+        self.assertTrue(60 + 10 * 60 <= search_gap(cfg, 20) <= 150 + 20 * 60)
+        self.assertEqual(cfg["active_hours"], [9, 23])
+        self.assertLessEqual(cfg["max_queries_per_day"], 250)
 
     def test_cycle_stays_fixed_for_three_days_and_moves_across_months(self):
         from datetime import timedelta
