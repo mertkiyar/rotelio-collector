@@ -1,4 +1,5 @@
-"""Thirty consecutive departure dates, refreshed in fixed three-day cycles."""
+"""Departure dates from the day after a cycle starts through the fixed end date
+(or a rolling horizon), refreshed in three-day cycles."""
 
 import json
 from datetime import date, datetime, timedelta, timezone
@@ -16,15 +17,18 @@ def cycle_start(cfg, day):
 
 def travel_dates(cfg, day):
     start = cycle_start(cfg, day)
-    return (
-        []
-        if start is None
-        else [start + timedelta(days=n) for n in range(1, cfg["horizon_days"] + 1)]
-    )
+    if start is None:
+        return []
+    if cfg.get("travel_date_end"):
+        count = (date.fromisoformat(cfg["travel_date_end"]) - start).days
+    else:
+        # Rolling window, kept for fixtures that model the original 30-date plan.
+        count = cfg["horizon_days"]
+    return [start + timedelta(days=n) for n in range(1, count + 1)]
 
 
-def expected_query_count(cfg):
-    return 2 * len(cfg["origin_ids"]) * len(cfg["destinations"]) * cfg["horizon_days"]
+def expected_query_count(cfg, day):
+    return 2 * len(cfg["origin_ids"]) * len(cfg["destinations"]) * len(travel_dates(cfg, day))
 
 
 def build_jobs(cfg, day):
@@ -59,7 +63,7 @@ def build_jobs(cfg, day):
                         )
                     )
     if jobs and (
-        len(jobs) != expected_query_count(cfg)
+        len(jobs) != expected_query_count(cfg, day)
         or len({j["query_id"] for j in jobs}) != len(jobs)
     ):
         raise ValueError("Refresh plan contains missing or duplicate queries")
@@ -158,7 +162,7 @@ def cycle_state(db, cfg, day, plan_day=None, at=None):
     remaining = max(
         0,
         min(
-            cfg["max_queries_per_cycle"] - attempts,
+            len(expected) + cfg["cycle_recovery_attempts"] - attempts,
             cfg["max_queries_per_day"] - daily_attempts,
         ),
     )
@@ -176,7 +180,7 @@ def cycle_state(db, cfg, day, plan_day=None, at=None):
             start + timedelta(days=cfg["refresh_interval_days"])
         ).isoformat(),
         travel_date_start=(start + timedelta(days=1)).isoformat(),
-        travel_date_end=(start + timedelta(days=cfg["horizon_days"])).isoformat(),
+        travel_date_end=max((j["travel_date"] for j in jobs), default=None),
         query_count=len(expected),
         covered_query_count=len(covered),
         coverage_complete=bool(expected) and covered == expected,

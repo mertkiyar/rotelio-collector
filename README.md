@@ -10,25 +10,27 @@ a separate private repository.
 
 Istanbul (IST and SAW) and Ankara (ESB) connect to eight pilot regions:
 Antalya, Izmir/Cesme, Bodrum, Fethiye, Trabzon, Nevsehir/Cappadocia, Gaziantep
-and Erzurum. Every refresh covers both directions for **all 30 consecutive
-future departure dates**: 2 origins × 8 destinations × 2 directions × 30 dates =
-960 searches. The 48-field offer format is unchanged. Historical observations
+and Erzurum. Every refresh covers both directions for **every future departure
+date through 31 January 2027** (`travel_date_end`): 2 origins × 8 destinations
+× 2 directions × the remaining dates. The 7 December 2026 cycle has 55 dates, or
+1,760 searches; later cycles shrink, and collection ends after the last date. The 48-field offer format is unchanged. Historical observations
 remain in the same cumulative pool.
 
 Refresh cycles begin on **17 October 2026** and repeat every three calendar days
 (17, 20, 23 October, and so on). Python computes the anchored interval across
 month boundaries; cron day-of-month shortcuts are not used. Each cycle fixes
-its departure window to the following 30 dates. The first window is 18 October
-through 16 November. This is data sampling and does not restrict UI date choices.
+its departure window from the following day through the end date. Until
+4 December 2026 the window was a rolling 30 dates (960 searches). This is data sampling and does not restrict UI date choices.
 
 Scheduled checks run at 09:17, 12:17, 15:17, 18:17 and 21:17 Turkey time.
-Each scheduled workflow can run four 240-query batches serially, so an active
+Each scheduled workflow can run four 120-query batches serially, so an active
 refresh does not need four separate cron events to arrive. Each batch restores
 the last committed private checkpoint and publishes its own version afterward.
 Manual dispatch still runs one batch at the selected limit. A failed batch
 stops the remaining jobs, preserving the stored access-block state.
-Search starts remain at least 30 seconds apart, so 960 searches take at least
-eight hours in total, with additional loading time. Actual GitHub start times
+Search starts remain at least 60 seconds apart (raised from 30 after an
+HTTP 429 stop on 2 December 2026), so a 120-query batch takes at least two hours
+and 1,760 searches take at least 29 hours in total, with additional loading time. Actual GitHub start times
 can be delayed or dropped. Runs share a single writer concurrency group.
 
 A batch does not start a search within three minutes of midnight Turkey time, so
@@ -36,8 +38,9 @@ every observation keeps the date of its collection; the next run continues on th
 new day. A completed cycle causes subsequent invocations to exit before installing a
 browser, sending source requests or uploading another checkpoint. Checks still
 run on intervening days so delayed work can resume. Fresh cycles re-observe all
-30 dates, including overlap with the preceding window. Up to 32 extra attempts
-are reserved for interrupted work; both daily and cycle limits are 992 attempts.
+remaining dates, including overlap with the preceding window. Each cycle may use
+its planned queries plus 32 attempts reserved for interrupted work; the daily
+limit is 992 attempts.
 Source-access and validation blocks are never automatically reset.
 
 A visible supplier loading screen may wait up to 90 seconds. An isolated loading
@@ -45,7 +48,7 @@ timeout is recorded as `load_timeout`, without prices, and does not stop unrelat
 routes. A later batch may retry it after ten minutes, at most once in the same
 cycle. A source page that does not open within 35 seconds is handled the same
 way, recorded with the `navigation_timeout` error code. These attempts count
-toward the existing 992-attempt budget. Three consecutive loading or navigation
+toward the same attempt budget. Three consecutive loading or navigation
 timeouts pause the collector for review. Unexpected page
 states, access denial, CAPTCHA and validation failures still stop immediately.
 

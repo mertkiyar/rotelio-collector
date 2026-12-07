@@ -86,9 +86,10 @@ until a genuine cloud query has succeeded.
 
 After the access check, set `COLLECTION_ENABLED=true`. The schedule checks for
 work at 09:17, 12:17, 15:17, 18:17 and 21:17 Turkey time. Refresh cycles start
-on 17 October 2026, then every three days. The 960-query plan covers each of the
-following 30 departure dates in both directions. Four batches of up to 240
-queries complete the nominal plan; the last slot provides recovery time.
+on 17 October 2026, then every three days. The plan covers every departure date
+from the following day through `travel_date_end` (31 January 2027) in both
+directions. Batches hold up to 120 queries; several scheduled runs complete a
+cycle.
 
 The preflight restores the private pool and checks the complete refresh cycle.
 If coverage and audit pass, `skipped=true` and
@@ -100,13 +101,13 @@ Each completed batch publishes a private checkpoint. Subsequent batches skip
 queries already covered in that cycle, including those observed on an earlier
 calendar day. A new cycle starts fresh coverage without deleting the old pool.
 A successful partial batch is not full-cycle completion. Review the separate
-`covered_query_count` / `planned_query_count` values. The final target is 960.
+`covered_query_count` / `planned_query_count` values. The final target is the planned query count.
 
 The 21:17 slot and subsequent days can resume pending work. A departed date that
 was never observed stays missing, so coverage remains incomplete. The source
 block flag is never cleared automatically. There are at most 992 attempts per
-calendar day and per cycle, including a 32-attempt interruption reserve.
-Manual runs accept limits 1, 120 or 240 and obey the same plan and budgets.
+calendar day; a cycle may use its planned queries plus a 32-attempt interruption
+reserve. Manual runs accept limits 1 or 120 and obey the same plan and budgets.
 
 Stop the old local scheduler before enabling regular cloud collection. Two
 independent pool copies must not both act as the current writer. Keep the local

@@ -14,6 +14,12 @@ from flight_recovery import review_loading_stop
 from flight_store import connect, event, get_control, save_query, set_control
 
 
+
+def thirty_date_plan(cfg):
+    """Fixtures model the original rolling 30-date plan, independent of the live end date."""
+    return {**cfg, "travel_date_end": None, "horizon_days": 30}
+
+
 class LoadingRecoveryTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
@@ -21,7 +27,7 @@ class LoadingRecoveryTests(unittest.TestCase):
         self.path = Path(self.folder.name) / "flights.sqlite3"
         self.db = connect(self.path)
         self.addCleanup(lambda: self.db.close())
-        self.cfg = daily.load_config()
+        self.cfg = thirty_date_plan(daily.load_config())
         self.day = date(2026, 10, 23)
         self.clock = datetime(2026, 10, 23, 12, tzinfo=timezone.utc)
         self.job = build_jobs(self.cfg, self.day)[0]

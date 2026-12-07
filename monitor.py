@@ -156,7 +156,7 @@ class IssueAlerts:
         kind = report["kind"]
         messages = {
             "workflow_failed": "The flight collection workflow did not finish successfully.",
-            "daily_incomplete": "The saved refresh cycle does not cover all 960 planned queries.",
+            "daily_incomplete": "The saved refresh cycle does not cover all planned queries.",
             "health_check_failed": "The private checkpoint, access or data audit could not be verified.",
             "collection_blocked": "Collection is paused by a saved stop condition requiring review. No new source requests were sent.",
             "notification_test": "Notification delivery test. No collection failure is being reported.",

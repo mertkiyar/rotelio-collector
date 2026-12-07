@@ -6,8 +6,8 @@ on:
       query_limit:
         description: 'Maximum queries in this batch; earlier batches are retained'
         type: choice
-        options: ['1', '120', '240']
-        default: '240'
+        options: ['1', '120']
+        default: '120'
       reviewed_loading_query:
         description: 'Optional query ID after explicit review of a saved loading, navigation, date or midnight stop; never an access-block override'
         type: string
@@ -42,7 +42,7 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       FLIGHT_BROWSER_CHANNEL: chromium
       DATA_VAULT_REPOSITORY: ${{ vars.DATA_VAULT_REPOSITORY }}
-      QUERY_LIMIT: ${{ inputs.query_limit || '240' }}
+      QUERY_LIMIT: ${{ inputs.query_limit || '120' }}
       REVIEWED_LOADING_QUERY: ${{ inputs.reviewed_loading_query || '' }}
     steps:
       - uses: actions/checkout@v6
