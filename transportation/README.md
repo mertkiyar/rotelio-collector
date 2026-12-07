@@ -47,7 +47,8 @@ Search starts are spaced by at least 60 seconds. The daily attempt limit is
 A 120-query batch takes at least two hours.
 
 The refresh plan covers every departure date from the day after the cycle
-starts through `travel_date_end` (31 January 2027), in both directions, and
+starts, but not before `travel_date_start` (23 December 2026), through
+`travel_date_end` (31 January 2027), in both directions, and
 renews every three days from 17 October 2026. Batches hold at most 120 queries. Completed cycle queries are
 not repeated on later batch runs. Recovery observations retain their actual
 calendar date. Old rows are preserved. See the root README for hosted times.

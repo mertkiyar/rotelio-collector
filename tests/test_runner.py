@@ -41,7 +41,7 @@ class RunnerTests(unittest.TestCase):
         # Fixtures model the original rolling 30-date plan, independent of the live end date.
         loader = patch.object(
             daily, "load_config",
-            side_effect=lambda: {**live(), "travel_date_end": None, "horizon_days": 30},
+            side_effect=lambda: {**live(), "travel_date_start": None, "travel_date_end": None, "horizon_days": 30},
         )
         loader.start()
         self.addCleanup(loader.stop)

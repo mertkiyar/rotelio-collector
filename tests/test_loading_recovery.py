@@ -17,7 +17,7 @@ from flight_store import connect, event, get_control, save_query, set_control
 
 def thirty_date_plan(cfg):
     """Fixtures model the original rolling 30-date plan, independent of the live end date."""
-    return {**cfg, "travel_date_end": None, "horizon_days": 30}
+    return {**cfg, "travel_date_start": None, "travel_date_end": None, "horizon_days": 30}
 
 
 class LoadingRecoveryTests(unittest.TestCase):

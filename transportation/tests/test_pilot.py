@@ -28,7 +28,7 @@ from flight_store import connect, save_query, write_csv, manifest, export
 
 def thirty_date_plan(cfg):
     """Fixtures model the original rolling 30-date plan, independent of the live end date."""
-    return {**cfg, "travel_date_end": None, "horizon_days": 30}
+    return {**cfg, "travel_date_start": None, "travel_date_end": None, "horizon_days": 30}
 
 class PilotTests(unittest.TestCase):
     def setUp(self):
@@ -110,10 +110,10 @@ class PilotTests(unittest.TestCase):
 
         cfg = load_config()
         dates = travel_dates(cfg, date(2026, 12, 7))
-        self.assertEqual((dates[0], dates[-1]), (date(2026, 12, 8), date(2027, 1, 31)))
-        self.assertEqual(len(dates), 55)
-        self.assertEqual(len(build_jobs(cfg, date(2026, 12, 7))), 55 * 32)
-        self.assertEqual(expected_query_count(cfg, date(2026, 12, 7)), 55 * 32)
+        self.assertEqual((dates[0], dates[-1]), (date(2026, 12, 23), date(2027, 1, 31)))
+        self.assertEqual(len(dates), 40)
+        self.assertEqual(len(build_jobs(cfg, date(2026, 12, 7))), 40 * 32)
+        self.assertEqual(expected_query_count(cfg, date(2026, 12, 7)), 40 * 32)
         # Later cycles shrink toward the end date and stop after it.
         self.assertEqual(travel_dates(cfg, date(2027, 1, 30))[-1], date(2027, 1, 31))
         self.assertEqual(travel_dates(cfg, date(2027, 2, 2)), [])

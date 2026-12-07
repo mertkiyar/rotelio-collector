@@ -87,7 +87,8 @@ until a genuine cloud query has succeeded.
 After the access check, set `COLLECTION_ENABLED=true`. The schedule checks for
 work at 09:17, 12:17, 15:17, 18:17 and 21:17 Turkey time. Refresh cycles start
 on 17 October 2026, then every three days. The plan covers every departure date
-from the following day through `travel_date_end` (31 January 2027) in both
+from the following day, but not before `travel_date_start` (23 December 2026),
+through `travel_date_end` (31 January 2027) in both
 directions. Batches hold up to 120 queries; several scheduled runs complete a
 cycle.
 

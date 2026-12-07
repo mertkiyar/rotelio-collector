@@ -153,6 +153,7 @@
     }
   ],
   "cohort_anchor_date": "2026-10-15",
+  "travel_date_start": "2026-12-23",
   "travel_date_end": "2027-01-31",
   "max_queries_per_day": 992,
   "minimum_seconds_between_searches": 60,
