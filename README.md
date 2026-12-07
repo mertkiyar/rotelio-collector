@@ -11,9 +11,11 @@ a separate private repository.
 Istanbul (IST and SAW) and Ankara (ESB) connect to eight pilot regions:
 Antalya, Izmir/Cesme, Bodrum, Fethiye, Trabzon, Nevsehir/Cappadocia, Gaziantep
 and Erzurum. Every refresh covers both directions for **every future departure
-date through 31 January 2027** (`travel_date_end`): 2 origins × 8 destinations
-× 2 directions × the remaining dates. The 7 December 2026 cycle has 55 dates, or
-1,760 searches; later cycles shrink, and collection ends after the last date. The 48-field offer format is unchanged. Historical observations
+date from 23 December 2026 through 31 January 2027** (`travel_date_start`,
+`travel_date_end`): 2 origins × 8 destinations × 2 directions × the remaining
+dates. Earlier dates are already in the app and are not re-searched. The
+7 December 2026 cycle has 40 dates, or 1,280 searches; later cycles shrink, and
+collection ends after the last date. The 48-field offer format is unchanged. Historical observations
 remain in the same cumulative pool.
 
 Refresh cycles begin on **17 October 2026** and repeat every three calendar days
@@ -30,7 +32,7 @@ Manual dispatch still runs one batch at the selected limit. A failed batch
 stops the remaining jobs, preserving the stored access-block state.
 Search starts remain at least 60 seconds apart (raised from 30 after an
 HTTP 429 stop on 2 December 2026), so a 120-query batch takes at least two hours
-and 1,760 searches take at least 29 hours in total, with additional loading time. Actual GitHub start times
+and 1,280 searches take at least 29 hours in total, with additional loading time. Actual GitHub start times
 can be delayed or dropped. Runs share a single writer concurrency group.
 
 A batch does not start a search within three minutes of midnight Turkey time, so

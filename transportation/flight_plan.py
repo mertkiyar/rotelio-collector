@@ -24,7 +24,11 @@ def travel_dates(cfg, day):
     else:
         # Rolling window, kept for fixtures that model the original 30-date plan.
         count = cfg["horizon_days"]
-    return [start + timedelta(days=n) for n in range(1, count + 1)]
+    # Dates before travel_date_start are already in the app; they are not re-searched.
+    first = date.fromisoformat(cfg.get("travel_date_start") or "0001-01-01")
+    return [
+        d for d in (start + timedelta(days=n) for n in range(1, count + 1)) if d >= first
+    ]
 
 
 def expected_query_count(cfg, day):
